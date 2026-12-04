@@ -1,0 +1,2 @@
+requests 
+pandas==2.3.3
