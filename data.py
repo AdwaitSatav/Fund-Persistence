@@ -10,6 +10,7 @@ def get_nav(scheme_code):
     df = pd.DataFrame(data["data"])
     df["date"] = pd.to_datetime(df["date"], format="%d-%m-%Y")
     df["nav"] = df["nav"].astype(float)
+    df = df.drop_duplicates("date")
     df = df.sort_values("date").set_index("date")
 
     return data["meta"]["scheme_name"], df["nav"]
