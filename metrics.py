@@ -1,18 +1,42 @@
+import math
+import numpy as np
 import pandas as pd
 
 BENCHMARK = "120716"
+FIRST_YEAR, LAST_YEAR = 2014, 2025   # full calendar years we analyse
+
+
+def load_navs(path="data/navs.csv", fill_gaps=True):
+    """All NAVs, one column per fund. With fill_gaps, a missing day or two is
+    filled with the previous NAV (closed funds still end, after 5 days)."""
+    navs = pd.read_csv(path, index_col=0, parse_dates=True)
+    return navs.ffill(limit=5) if fill_gaps else navs
+
+
+def navs_on(navs, which):
+    """NAV of every fund on the first or last trading day of each year."""
+    dates = navs.index.to_series().groupby(navs.index.year)
+    days = dates.min() if which == "first" else dates.max()
+    out = navs.loc[days.values]
+    out.index = days.index.rename("year")
+    return out
 
 
 def load_yearly(path="data/navs.csv"):
-    """Yearly returns (full years 2014-2025) for all funds and the benchmark,
-    plus each fund's excess return over the benchmark."""
-    navs = pd.read_csv(path, index_col=0, parse_dates=True)
-    navs = navs.ffill(limit=5)
-
-    last_days = navs.index.to_series().groupby(navs.index.year).max()
-    year_end = navs.loc[last_days.values]
-    year_end.index = last_days.index.rename("year")
-
-    yearly = year_end.pct_change(fill_method=None).loc[2014:2025]
+    """Calendar-year returns (Dec to Dec) and excess returns over the benchmark."""
+    navs = load_navs(path)
+    year_end = navs_on(navs, "last")
+    yearly = year_end.pct_change(fill_method=None).loc[FIRST_YEAR:LAST_YEAR]
     excess = yearly.drop(columns=BENCHMARK).sub(yearly[BENCHMARK], axis=0)
     return yearly, excess
+
+
+def quartiles(excess):
+    """Q1 = best 25% of funds that year, Q4 = worst 25%."""
+    pct_rank = excess.rank(axis=1, ascending=False, pct=True)
+    return np.ceil(pct_rank * 4)
+
+
+def binomial_p_value(hits, n, p):
+    """Chance of seeing `hits` or more successes out of `n` if each has probability `p`."""
+    return sum(math.comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(hits, n + 1))
