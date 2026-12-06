@@ -1,8 +1,9 @@
 import pandas as pd
-from metrics import load_yearly, quartiles, binomial_p_value
+from metrics import load_yearly, load_categories, quartiles, binomial_p_value, BENCHMARK
 
-yearly, excess = load_yearly()
-q = quartiles(excess)
+yearly, _ = load_yearly()
+categories = load_categories()
+q = quartiles(yearly.drop(columns=BENCHMARK), categories)
 
 # One row per fund per year, with next year's quartile alongside
 rows = []
@@ -11,37 +12,40 @@ for year in q.index[:-1]:
         now, nxt = q.loc[year, fund], q.loc[year + 1, fund]
         if pd.isna(now):
             continue                        # fund not ranked this year
-        if pd.isna(nxt):
-            nxt_label = "closed"            # existed this year, gone next year
-        else:
-            nxt_label = f"Q{int(nxt)}"
-        rows.append({"year": year, "fund": fund, "q": f"Q{int(now)}", "next": nxt_label})
+        nxt_label = "closed" if pd.isna(nxt) else f"Q{int(nxt)}"
+        rows.append({"year": year, "fund": fund, "category": categories[fund],
+                     "q": f"Q{int(now)}", "next": nxt_label})
 pairs = pd.DataFrame(rows)
 
-counts = pd.crosstab(pairs["q"], pairs["next"])
-table = pd.crosstab(pairs["q"], pairs["next"], normalize="index") * 100
-print("Counts (rows = this year, columns = next year):")
-print(counts)
-print("\nTransition table (% of each row):")
-print(table.round(1))
+print("Transition table, all categories together (% of each row):")
+print((pd.crosstab(pairs["q"], pairs["next"], normalize="index") * 100).round(1))
+print("\nNumber of pairs per row:")
+print(pairs["q"].value_counts().sort_index().to_string())
 
 
-def persistence_test(quartile):
+def persistence_test(quartile, category=None):
     """Did funds in `quartile` stay there more often than luck would predict?"""
+    sub = pairs if category is None else pairs[pairs["category"] == category]
+    cats = categories.unique() if category is None else [category]
     hits, n, expected = 0, 0, 0.0
     for year in q.index[:-1]:
-        this_year = pairs[(pairs["year"] == year) & (pairs["q"] == quartile)]
-        pool = q.loc[year + 1].dropna()
-        luck = (pool == int(quartile[1])).mean()   # share of next year's funds in that quartile
-        hits += (this_year["next"] == quartile).sum()
-        n += len(this_year)
-        expected += luck * len(this_year)
+        for cat in cats:
+            these = sub[(sub["year"] == year) & (sub["q"] == quartile) & (sub["category"] == cat)]
+            pool = q.loc[year + 1, categories.index[categories == cat]].dropna()
+            if len(these) == 0 or len(pool) == 0:
+                continue
+            luck = (pool == int(quartile[1])).mean()
+            hits += (these["next"] == quartile).sum()
+            n += len(these)
+            expected += luck * len(these)
     rate, luck_rate = hits / n, expected / n
     p = binomial_p_value(hits, n, luck_rate)
-    print(f"{quartile} -> {quartile}: {hits}/{n} = {rate * 100:.1f}%   "
-          f"luck would give {luck_rate * 100:.1f}%   p-value {p:.2f}")
+    label = category or "all"
+    print(f"{label:6s} {quartile} -> {quartile}: {hits:3d}/{n:3d} = {rate * 100:4.1f}%   "
+          f"luck {luck_rate * 100:4.1f}%   p-value {p:.2f}")
 
 
 print()
-persistence_test("Q1")
-persistence_test("Q4")
+for cat in [None, "large", "mid", "small"]:
+    persistence_test("Q1", cat)
+    persistence_test("Q4", cat)

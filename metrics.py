@@ -31,10 +31,21 @@ def load_yearly(path="data/navs.csv"):
     return yearly, excess
 
 
-def quartiles(excess):
-    """Q1 = best 25% of funds that year, Q4 = worst 25%."""
-    pct_rank = excess.rank(axis=1, ascending=False, pct=True)
-    return np.ceil(pct_rank * 4)
+def load_categories(path="funds.csv"):
+    """Category of each fund, e.g. {'118269': 'large', ...}."""
+    funds = pd.read_csv(path, dtype={"code": str})
+    return funds.set_index("code")["category"]
+
+
+def quartiles(returns, categories):
+    """Rank each fund against the other funds in its own category, every year.
+    Q1 = best 25%, Q4 = worst 25%."""
+    parts = []
+    for cat in categories.unique():
+        cols = categories.index[categories == cat]
+        pct_rank = returns[cols].rank(axis=1, ascending=False, pct=True)
+        parts.append(np.ceil(pct_rank * 4))
+    return pd.concat(parts, axis=1)
 
 
 def binomial_p_value(hits, n, p):

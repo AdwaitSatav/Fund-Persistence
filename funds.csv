@@ -1,27 +1,61 @@
-code,name,status
-118269,Canara Robeco Large Cap,active
-118479,Bandhan Large Cap,active
-118531,Franklin India Large Cap,active
-118617,Edelweiss Large Cap,active
-118632,Nippon India Large Cap,active
-118825,Mirae Asset Large Cap,active
-118870,Taurus Large Cap,active
-119018,HDFC Large Cap,active
-119133,Groww Large Cap,active
-119160,Tata Large Cap,active
-119250,DSP Large Cap,active
-119528,Aditya Birla Sun Life Large Cap,active
-119598,SBI Large Cap,active
-120030,HSBC Large Cap,active
-120152,Kotak Large Cap,active
-120267,LIC MF Large Cap,active
-120392,Invesco India Large Cap,active
-120465,Axis Large Cap,active
-120490,JM Large Cap,active
-120586,ICICI Prudential Large Cap,active
-120656,UTI Large Cap,active
-118344,IDBI India Top 100,closed 2023
-119148,Navi Large Cap,closed 2022
-119308,L&T India Large Cap,merged 2022
-119367,Baroda Large Cap,merged 2022
-119893,BNP Paribas Large Cap,merged 2022
+code,name,category,status
+118269,Canara Robeco Large Cap,large,active
+118479,Bandhan Large Cap,large,active
+118531,Franklin India Large Cap,large,active
+118617,Edelweiss Large Cap,large,active
+118632,Nippon India Large Cap,large,active
+118825,Mirae Asset Large Cap,large,active
+118870,Taurus Large Cap,large,active
+119018,HDFC Large Cap,large,active
+119133,Groww Large Cap,large,active
+119160,Tata Large Cap,large,active
+119250,DSP Large Cap,large,active
+119528,Aditya Birla Sun Life Large Cap,large,active
+119598,SBI Large Cap,large,active
+120030,HSBC Large Cap,large,active
+120152,Kotak Large Cap,large,active
+120267,LIC MF Large Cap,large,active
+120392,Invesco India Large Cap,large,active
+120465,Axis Large Cap,large,active
+120490,JM Large Cap,large,active
+120586,ICICI Prudential Large Cap,large,active
+120656,UTI Large Cap,large,active
+118344,IDBI India Top 100,large,closed 2023
+119148,Navi Large Cap,large,closed 2022
+119308,L&T India Large Cap,large,merged 2022
+119367,Baroda Large Cap,large,merged 2022
+119893,BNP Paribas Large Cap,large,merged 2022
+118533,Franklin India Mid Cap,mid,active
+118668,Nippon India Growth Mid Cap,mid,active
+118872,Taurus Mid Cap,mid,active
+118989,HDFC Mid Cap,mid,active
+119071,DSP Midcap,mid,active
+119178,Tata Mid Cap,mid,active
+119581,Sundaram Mid Cap,mid,active
+119620,Aditya Birla Sun Life Midcap,mid,active
+119716,SBI Midcap,mid,active
+119775,Kotak Mid Cap,mid,active
+120381,ICICI Prudential Mid Cap,mid,active
+120403,Invesco India Mid Cap,mid,active
+120505,Axis Midcap,mid,active
+120726,UTI Mid Cap,mid,active
+120841,Quant Mid Cap,mid,active
+125307,PGIM India Midcap,mid,active
+119392,Baroda Mid-cap,mid,merged 2022
+119807,L&T Mid Cap,mid,merged 2022
+120002,BNP Paribas Mid Cap,mid,merged 2022
+120297,Sahara Midcap,mid,closed 2020
+118525,Franklin India Small Cap,small,active
+118778,Nippon India Small Cap,small,active
+119212,DSP Small Cap,small,active
+119556,Aditya Birla Sun Life Small Cap,small,active
+119589,Sundaram Small Cap,small,active
+120164,Kotak Small Cap,small,active
+120591,ICICI Prudential Small Cap,small,active
+120828,Quant Small Cap,small,active
+125354,Axis Small Cap,small,active
+125497,SBI Small Cap,small,active
+129649,Union Small Cap,small,active
+130503,HDFC Small Cap,small,active
+120069,HSBC Small Cap Equity,small,merged 2022
+129220,L&T Emerging Businesses,small,merged 2022
