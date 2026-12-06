@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fund Persistence India</title>
+  <meta name="description" content="Do Indian mutual funds that beat their peers keep doing it? 60 large, mid and small cap funds, 2014 to today, updated daily.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <p class="eyebrow">Indian equity mutual funds · <span id="universe-line">loading…</span></p>
+    <h1>Do winning mutual funds keep winning?</h1>
+    <p class="lede">Picking last year's best fund barely helps. Avoiding last year's worst fund does.</p>
+    <p class="meta">Data as of <span id="as-of">…</span> · rebuilt daily from AMFI NAVs via mfapi.in</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="stat-losers">–</div>
+        <div class="stat-label">of bottom-quartile funds were bottom quartile again next year</div>
+        <div class="stat-note" id="stat-losers-note"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-winners">–</div>
+        <div class="stat-label">of top-quartile funds were top quartile again next year</div>
+        <div class="stat-note" id="stat-winners-note"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-mid">–</div>
+        <div class="stat-label">of bottom-quartile <b>mid cap</b> funds stayed bottom quartile</div>
+        <div class="stat-note" id="stat-mid-note"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>1. Where do this year's funds end up next year?</h2>
+      <p class="hint">Each year, funds are ranked against others in their own category and split into quartiles (Q1 = best 25%).
+        Each row shows where that quartile's funds landed the following year. If performance were pure luck, every cell
+        would be about 25%. "Closed" means the fund was merged or shut down.</p>
+      <div class="tabs" id="transition-tabs"></div>
+      <div class="table-scroll"><table class="heatmap" id="heatmap"></table></div>
+      <p class="hint" id="transition-test"></p>
+    </section>
+
+    <section>
+      <h2>2. What if you had followed a simple rule?</h2>
+      <p class="hint">Every January, put equal money into last year's top 5 funds in a category (or the bottom 5, or all of them), hold for a year, repeat.
+        Bought on the first trading day of January, so the ranking was known before buying. Before exit loads and tax.</p>
+      <div class="tabs" id="backtest-tabs"></div>
+      <div class="chart-box"><canvas id="backtest-chart"></canvas></div>
+      <div class="table-scroll"><table class="plain" id="backtest-table"></table></div>
+    </section>
+
+    <section>
+      <h2>3. Leaderboard (updates daily)</h2>
+      <p class="hint">Open funds only. Click a column heading to sort. "Last quartile" is the fund's rank within its category in the last full calendar year.</p>
+      <div class="tabs" id="leader-tabs"></div>
+      <div class="table-scroll"><table class="plain sortable" id="leaderboard"></table></div>
+    </section>
+
+    <section>
+      <h2>4. Look up one fund</h2>
+      <select id="fund-select" aria-label="Choose a fund"></select>
+      <p class="hint" id="fund-info"></p>
+      <div class="chart-box"><canvas id="fund-chart"></canvas></div>
+      <div class="table-scroll"><table class="plain" id="fund-years"></table></div>
+    </section>
+
+    <section class="method">
+      <h2>Method and limitations</h2>
+      <ul>
+        <li><b>Funds:</b> <span id="method-universe"></span> Direct Growth plans only, so returns are after fund expenses. Funds that were merged or closed are kept for the years they existed, to reduce survivorship bias.</li>
+        <li><b>Ranking:</b> calendar-year returns (last NAV of December to last NAV of December), ranked within each category. Only full years are used.</li>
+        <li><b>Luck baseline:</b> the share of funds that fall into a quartile next year, worked out from the actual number of funds each year (about 23 to 27%, not exactly 25%).</li>
+        <li><b>p-value:</b> a one-sided binomial test of "stayed in the same quartile" against that baseline. The same funds appear in many years, so these p-values are somewhat optimistic.</li>
+        <li><b>Passive alternative:</b> <span id="method-passive"></span>. It is a real fund you could have bought since 2013, not an index level. The official benchmark for large cap funds is the Nifty 100 TRI, which is not used here.</li>
+        <li><b>Backtest:</b> if a fund closes during the year, its money moves into the average surviving fund of the same category. Exit loads and capital gains tax are ignored, and they would reduce the returns of any strategy that switches funds every year.</li>
+        <li><b>Universe:</b> funds are those listed on mfapi.in with today's SEBI category. Funds that changed category before 2018, or are missing from that list, are not included.</li>
+      </ul>
+      <p class="hint">A student project using public data. Not investment advice.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
