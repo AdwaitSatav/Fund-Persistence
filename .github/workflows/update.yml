@@ -1,0 +1,35 @@
+name: Daily data update
+
+on:
+  schedule:
+    - cron: "30 2 * * 2-6"    # 02:30 UTC = 8:00 AM IST, Tuesday to Saturday
+  workflow_dispatch:          # adds a "Run workflow" button for manual runs
+
+permissions:
+  contents: write             # lets the job commit the new data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      - name: Download NAVs and rebuild data.json
+        run: python build.py
+
+      - name: Commit the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data.json data/navs.csv
+          git diff --staged --quiet || git commit -m "Daily data update $(date -u +%Y-%m-%d)"
+          git push
