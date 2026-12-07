@@ -3,8 +3,7 @@ import numpy as np
 import pandas as pd
 
 BENCHMARK = "120716"
-FIRST_YEAR, LAST_YEAR = 2014, 2025   # full calendar years we analyse
-
+FIRST_YEAR = 2014   # first full calendar year we analyse
 
 def load_navs(path="data/navs.csv", fill_gaps=True):
     """All NAVs, one column per fund. With fill_gaps, a missing day or two is
@@ -26,7 +25,8 @@ def load_yearly(path="data/navs.csv"):
     """Calendar-year returns (Dec to Dec) and excess returns over the benchmark."""
     navs = load_navs(path)
     year_end = navs_on(navs, "last")
-    yearly = year_end.pct_change(fill_method=None).loc[FIRST_YEAR:LAST_YEAR]
+    last_full_year = navs.index[-1].year - 1   # newest year with all 12 months of data
+    yearly = year_end.pct_change(fill_method=None).loc[FIRST_YEAR:last_full_year]
     excess = yearly.drop(columns=BENCHMARK).sub(yearly[BENCHMARK], axis=0)
     return yearly, excess
 
